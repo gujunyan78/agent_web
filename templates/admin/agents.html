@@ -1,0 +1,85 @@
+{{define "admin/agents.html"}}{{template "layout_header" .}}
+<div style="padding:24px;">
+    <h2 style="color:#333;font-size:20px;margin-bottom:20px;">代理商管理</h2>
+
+    {{if .error}}<div style="background:#fff2f0;border:1px solid #ffccc7;color:#cf1322;padding:8px 12px;border-radius:4px;font-size:13px;margin-bottom:16px;">{{.error}}</div>{{end}}
+
+    <!-- 创建代理商表单 -->
+    <div style="background:#fff;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,0.08);padding:20px;margin-bottom:20px;">
+        <h3 style="font-size:15px;color:#333;margin-bottom:12px;">创建代理商</h3>
+        <form method="POST" action="/admin/agents" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;">
+            <div>
+                <label style="display:block;font-size:13px;color:#666;margin-bottom:4px;">名称</label>
+                <input type="text" name="name" required placeholder="代理商名称" style="padding:6px 10px;border:1px solid #d9d9d9;border-radius:4px;font-size:13px;">
+            </div>
+            <div>
+                <label style="display:block;font-size:13px;color:#666;margin-bottom:4px;">域名</label>
+                <input type="text" name="domain" required placeholder="唯一绑定域名" style="padding:6px 10px;border:1px solid #d9d9d9;border-radius:4px;font-size:13px;">
+            </div>
+            <button type="submit" style="padding:6px 20px;background:#1a73e8;color:#fff;border:none;border-radius:4px;font-size:13px;cursor:pointer;">创建</button>
+        </form>
+    </div>
+
+    <!-- 搜索栏 -->
+    <div style="margin-bottom:16px;">
+        <form method="GET" action="/admin/agents" style="display:flex;gap:8px;">
+            <input type="text" name="search" value="{{.search}}" placeholder="搜索名称或域名" style="padding:6px 10px;border:1px solid #d9d9d9;border-radius:4px;font-size:13px;width:240px;">
+            <button type="submit" style="padding:6px 16px;background:#1a73e8;color:#fff;border:none;border-radius:4px;font-size:13px;cursor:pointer;">搜索</button>
+        </form>
+    </div>
+
+    <!-- 代理商列表 -->
+    <div style="background:#fff;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,0.08);overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;font-size:13px;">
+            <thead>
+                <tr style="background:#fafafa;border-bottom:1px solid #f0f0f0;">
+                    <th style="padding:12px 16px;text-align:left;color:#666;">ID</th>
+                    <th style="padding:12px 16px;text-align:left;color:#666;">名称</th>
+                    <th style="padding:12px 16px;text-align:left;color:#666;">域名</th>
+                    <th style="padding:12px 16px;text-align:left;color:#666;">状态</th>
+                    <th style="padding:12px 16px;text-align:left;color:#666;">创建时间</th>
+                    <th style="padding:12px 16px;text-align:left;color:#666;">操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{range .agents}}
+                <tr style="border-bottom:1px solid #f0f0f0;">
+                    <td style="padding:10px 16px;">{{.ID}}</td>
+                    <td style="padding:10px 16px;">{{.Name}}</td>
+                    <td style="padding:10px 16px;">{{.Domain}}</td>
+                    <td style="padding:10px 16px;">
+                        {{if eq .Status 1}}<span style="color:#52c41a;">启用</span>{{else}}<span style="color:#ff4d4f;">禁用</span>{{end}}
+                    </td>
+                    <td style="padding:10px 16px;">{{.CreatedAt.Format "2006-01-02 15:04"}}</td>
+                    <td style="padding:10px 16px;">
+                        <form method="POST" action="/admin/agents/{{.ID}}/toggle" style="display:inline;">
+                            <button type="submit" style="padding:4px 12px;border:1px solid #d9d9d9;border-radius:4px;background:#fff;font-size:12px;cursor:pointer;">
+                                {{if eq .Status 1}}禁用{{else}}启用{{end}}
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {{else}}
+                <tr><td colspan="6" style="padding:20px;text-align:center;color:#999;">暂无数据</td></tr>
+                {{end}}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- 分页 -->
+    {{if .total}}
+    <div style="margin-top:16px;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#666;">
+        <span>共 {{.total}} 条</span>
+        <div style="display:flex;gap:8px;">
+            {{if gt .page 1}}
+            <a href="/admin/agents?page={{minus .page 1}}&page_size={{.pageSize}}&search={{.search}}" style="padding:4px 12px;border:1px solid #d9d9d9;border-radius:4px;text-decoration:none;color:#333;">上一页</a>
+            {{end}}
+            <span style="padding:4px 8px;">第 {{.page}} 页</span>
+            {{if hasMore .total .page .pageSize}}
+            <a href="/admin/agents?page={{plus .page 1}}&page_size={{.pageSize}}&search={{.search}}" style="padding:4px 12px;border:1px solid #d9d9d9;border-radius:4px;text-decoration:none;color:#333;">下一页</a>
+            {{end}}
+        </div>
+    </div>
+    {{end}}
+</div>
+{{template "layout_footer" .}}{{end}}

@@ -1,0 +1,66 @@
+{{define "agent/customers.html"}}{{template "layout_header" .}}
+<div style="padding:24px;">
+    <h2 style="color:#333;font-size:20px;margin-bottom:20px;">客户查询</h2>
+
+    {{if .error}}<div style="background:#fff2f0;border:1px solid #ffccc7;color:#cf1322;padding:8px 12px;border-radius:4px;font-size:13px;margin-bottom:16px;">{{.error}}</div>{{end}}
+
+    <!-- 搜索栏 + 导出 -->
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:8px;">
+        <form method="GET" action="/agent/customers" style="display:flex;gap:8px;">
+            <input type="text" name="search" value="{{.search}}" placeholder="搜索用户名或显示名称" style="padding:6px 10px;border:1px solid #d9d9d9;border-radius:4px;font-size:13px;width:240px;">
+            <button type="submit" style="padding:6px 16px;background:#1a73e8;color:#fff;border:none;border-radius:4px;font-size:13px;cursor:pointer;">搜索</button>
+        </form>
+        <a href="/agent/export/customers?search={{.search}}" style="padding:6px 16px;background:#52c41a;color:#fff;border-radius:4px;font-size:13px;text-decoration:none;">导出 CSV</a>
+    </div>
+
+    <!-- 客户列表 -->
+    <div style="background:#fff;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,0.08);overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;font-size:13px;">
+            <thead>
+                <tr style="background:#fafafa;border-bottom:1px solid #f0f0f0;">
+                    <th style="padding:12px 16px;text-align:left;color:#666;">ID</th>
+                    <th style="padding:12px 16px;text-align:left;color:#666;">用户名</th>
+                    <th style="padding:12px 16px;text-align:left;color:#666;">显示名称</th>
+                    <th style="padding:12px 16px;text-align:left;color:#666;">域名</th>
+                    <th style="padding:12px 16px;text-align:left;color:#666;">渠道</th>
+                    <th style="padding:12px 16px;text-align:right;color:#666;">余额</th>
+                    <th style="padding:12px 16px;text-align:left;color:#666;">操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{range .customers}}
+                <tr style="border-bottom:1px solid #f0f0f0;">
+                    <td style="padding:10px 16px;">{{.ID}}</td>
+                    <td style="padding:10px 16px;">{{.Username}}</td>
+                    <td style="padding:10px 16px;">{{.DisplayName}}</td>
+                    <td style="padding:10px 16px;">{{.Domain}}</td>
+                    <td style="padding:10px 16px;">{{.Channel}}</td>
+                    <td style="padding:10px 16px;text-align:right;">¥{{printf "%.2f" .Balance}}</td>
+                    <td style="padding:10px 16px;">
+                        <a href="/agent/customers/{{.ID}}" style="color:#1a73e8;text-decoration:none;font-size:12px;">查看详情</a>
+                    </td>
+                </tr>
+                {{else}}
+                <tr><td colspan="7" style="padding:20px;text-align:center;color:#999;">暂无数据</td></tr>
+                {{end}}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- 分页 -->
+    {{if .total}}
+    <div style="margin-top:16px;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#666;">
+        <span>共 {{.total}} 条</span>
+        <div style="display:flex;gap:8px;">
+            {{if gt .page 1}}
+            <a href="/agent/customers?page={{minus .page 1}}&page_size={{.pageSize}}&search={{.search}}" style="padding:4px 12px;border:1px solid #d9d9d9;border-radius:4px;text-decoration:none;color:#333;">上一页</a>
+            {{end}}
+            <span style="padding:4px 8px;">第 {{.page}} 页</span>
+            {{if hasMore .total .page .pageSize}}
+            <a href="/agent/customers?page={{plus .page 1}}&page_size={{.pageSize}}&search={{.search}}" style="padding:4px 12px;border:1px solid #d9d9d9;border-radius:4px;text-decoration:none;color:#333;">下一页</a>
+            {{end}}
+        </div>
+    </div>
+    {{end}}
+</div>
+{{template "layout_footer" .}}{{end}}

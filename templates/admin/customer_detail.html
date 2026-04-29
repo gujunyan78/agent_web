@@ -1,0 +1,146 @@
+{{define "admin/customer_detail.html"}}{{template "layout_header" .}}
+<div style="padding:24px;">
+    <div style="margin-bottom:16px;">
+        <a href="/admin/customers" style="color:#1a73e8;text-decoration:none;font-size:13px;">← 返回客户列表</a>
+    </div>
+
+    {{if .error}}<div style="background:#fff2f0;border:1px solid #ffccc7;color:#cf1322;padding:8px 12px;border-radius:4px;font-size:13px;margin-bottom:16px;">{{.error}}</div>{{end}}
+
+    {{if .customer}}
+    <!-- 客户信息卡片 -->
+    <div style="background:#fff;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,0.08);padding:20px;margin-bottom:20px;">
+        <h2 style="font-size:18px;color:#333;margin-bottom:12px;">{{.customer.DisplayName}}</h2>
+        <div style="display:flex;gap:24px;flex-wrap:wrap;font-size:13px;color:#666;">
+            <div>用户名：<span style="color:#333;">{{.customer.Username}}</span></div>
+            <div>域名：<span style="color:#333;">{{.customer.Domain}}</span></div>
+            <div>渠道：<span style="color:#333;">{{.customer.Channel}}</span></div>
+            <div>余额：<span style="color:#1a73e8;font-weight:600;">¥{{printf "%.2f" .customer.Balance}}</span></div>
+        </div>
+    </div>
+
+    <!-- Tab 切换 -->
+    <div style="margin-bottom:16px;display:flex;gap:0;border-bottom:2px solid #f0f0f0;">
+        <button class="tab-btn active" onclick="switchTab('topups')" id="tab-topups" style="padding:10px 20px;border:none;background:none;font-size:14px;cursor:pointer;border-bottom:2px solid #1a73e8;margin-bottom:-2px;color:#1a73e8;">充值记录</button>
+        <button class="tab-btn" onclick="switchTab('quota')" id="tab-quota" style="padding:10px 20px;border:none;background:none;font-size:14px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;color:#666;">消费记录</button>
+        <button class="tab-btn" onclick="switchTab('logs')" id="tab-logs" style="padding:10px 20px;border:none;background:none;font-size:14px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;color:#666;">使用明细</button>
+    </div>
+
+    <!-- 充值记录 Tab -->
+    <div id="panel-topups">
+        <div style="margin-bottom:8px;text-align:right;">
+            <a href="/admin/export/topups?customer_id={{.customer.ID}}" style="padding:4px 12px;background:#52c41a;color:#fff;border-radius:4px;font-size:12px;text-decoration:none;">导出</a>
+        </div>
+        <div style="background:#fff;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,0.08);overflow-x:auto;">
+            <table style="width:100%;border-collapse:collapse;font-size:13px;">
+                <thead>
+                    <tr style="background:#fafafa;border-bottom:1px solid #f0f0f0;">
+                        <th style="padding:10px 16px;text-align:left;color:#666;">ID</th>
+                        <th style="padding:10px 16px;text-align:right;color:#666;">金额</th>
+                        <th style="padding:10px 16px;text-align:left;color:#666;">完成时间</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{range .topUps}}
+                    <tr style="border-bottom:1px solid #f0f0f0;">
+                        <td style="padding:8px 16px;">{{.ID}}</td>
+                        <td style="padding:8px 16px;text-align:right;">¥{{printf "%.2f" .Amount}}</td>
+                        <td style="padding:8px 16px;">{{if .CompleteTime}}{{.CompleteTime.Format "2006-01-02 15:04:05"}}{{else}}-{{end}}</td>
+                    </tr>
+                    {{else}}
+                    <tr><td colspan="3" style="padding:16px;text-align:center;color:#999;">暂无充值记录</td></tr>
+                    {{end}}
+                </tbody>
+            </table>
+        </div>
+        <div style="margin-top:8px;font-size:13px;color:#666;">共 {{.topUpTotal}} 条</div>
+    </div>
+
+    <!-- 消费记录 Tab -->
+    <div id="panel-quota" style="display:none;">
+        <div style="margin-bottom:8px;text-align:right;">
+            <a href="/admin/export/quota_data?customer_id={{.customer.ID}}" style="padding:4px 12px;background:#52c41a;color:#fff;border-radius:4px;font-size:12px;text-decoration:none;">导出</a>
+        </div>
+        <div style="background:#fff;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,0.08);overflow-x:auto;">
+            <table style="width:100%;border-collapse:collapse;font-size:13px;">
+                <thead>
+                    <tr style="background:#fafafa;border-bottom:1px solid #f0f0f0;">
+                        <th style="padding:10px 16px;text-align:left;color:#666;">ID</th>
+                        <th style="padding:10px 16px;text-align:right;color:#666;">消费金额</th>
+                        <th style="padding:10px 16px;text-align:left;color:#666;">时间</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{range .quotaData}}
+                    <tr style="border-bottom:1px solid #f0f0f0;">
+                        <td style="padding:8px 16px;">{{.ID}}</td>
+                        <td style="padding:8px 16px;text-align:right;">¥{{printf "%.2f" .Amount}}</td>
+                        <td style="padding:8px 16px;">{{.CreatedAt.Format "2006-01-02 15:04:05"}}</td>
+                    </tr>
+                    {{else}}
+                    <tr><td colspan="3" style="padding:16px;text-align:center;color:#999;">暂无消费记录</td></tr>
+                    {{end}}
+                </tbody>
+            </table>
+        </div>
+        <div style="margin-top:8px;font-size:13px;color:#666;">共 {{.quotaTotal}} 条</div>
+    </div>
+
+    <!-- 使用明细 Tab -->
+    <div id="panel-logs" style="display:none;">
+        <div style="margin-bottom:8px;text-align:right;">
+            <a href="/admin/export/logs?customer_id={{.customer.ID}}" style="padding:4px 12px;background:#52c41a;color:#fff;border-radius:4px;font-size:12px;text-decoration:none;">导出</a>
+        </div>
+        <div style="background:#fff;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,0.08);overflow-x:auto;">
+            <table style="width:100%;border-collapse:collapse;font-size:13px;">
+                <thead>
+                    <tr style="background:#fafafa;border-bottom:1px solid #f0f0f0;">
+                        <th style="padding:10px 16px;text-align:left;color:#666;">时间</th>
+                        <th style="padding:10px 16px;text-align:left;color:#666;">模型</th>
+                        <th style="padding:10px 16px;text-align:left;color:#666;">Token名称</th>
+                        <th style="padding:10px 16px;text-align:right;color:#666;">提示Token</th>
+                        <th style="padding:10px 16px;text-align:right;color:#666;">完成Token</th>
+                        <th style="padding:10px 16px;text-align:right;color:#666;">额度消耗</th>
+                        <th style="padding:10px 16px;text-align:right;color:#666;">时长(s)</th>
+                        <th style="padding:10px 16px;text-align:left;color:#666;">请求ID</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{range .logs}}
+                    <tr style="border-bottom:1px solid #f0f0f0;">
+                        <td style="padding:8px 16px;">{{.CreatedAt.Format "2006-01-02 15:04:05"}}</td>
+                        <td style="padding:8px 16px;">{{.ModelName}}</td>
+                        <td style="padding:8px 16px;">{{.TokenName}}</td>
+                        <td style="padding:8px 16px;text-align:right;">{{.PromptTokens}}</td>
+                        <td style="padding:8px 16px;text-align:right;">{{.CompletionTokens}}</td>
+                        <td style="padding:8px 16px;text-align:right;">¥{{printf "%.4f" .Quota}}</td>
+                        <td style="padding:8px 16px;text-align:right;">{{.UseTime}}</td>
+                        <td style="padding:8px 16px;font-size:11px;">{{.RequestID}}</td>
+                    </tr>
+                    {{else}}
+                    <tr><td colspan="8" style="padding:16px;text-align:center;color:#999;">暂无使用明细</td></tr>
+                    {{end}}
+                </tbody>
+            </table>
+        </div>
+        <div style="margin-top:8px;font-size:13px;color:#666;">共 {{.logTotal}} 条</div>
+    </div>
+    {{end}}
+</div>
+
+<script>
+function switchTab(name) {
+    var tabs = ['topups', 'quota', 'logs'];
+    tabs.forEach(function(t) {
+        document.getElementById('panel-' + t).style.display = (t === name) ? '' : 'none';
+        var btn = document.getElementById('tab-' + t);
+        if (t === name) {
+            btn.style.borderBottomColor = '#1a73e8';
+            btn.style.color = '#1a73e8';
+        } else {
+            btn.style.borderBottomColor = 'transparent';
+            btn.style.color = '#666';
+        }
+    });
+}
+</script>
+{{template "layout_footer" .}}{{end}}

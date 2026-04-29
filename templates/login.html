@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录 - 代理商业绩管理平台</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: #f0f2f5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+        .login-card {
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+            padding: 40px 32px;
+            width: 100%;
+            max-width: 400px;
+        }
+        .login-card h1 {
+            text-align: center;
+            color: #1a73e8;
+            font-size: 22px;
+            margin-bottom: 28px;
+        }
+        .form-group {
+            margin-bottom: 18px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            color: #333;
+            margin-bottom: 6px;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .form-group input:focus {
+            border-color: #1a73e8;
+        }
+        .captcha-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .captcha-row input {
+            flex: 1;
+        }
+        .captcha-row img {
+            height: 40px;
+            border-radius: 4px;
+            cursor: pointer;
+            border: 1px solid #d9d9d9;
+        }
+        .error {
+            background: #fff2f0;
+            border: 1px solid #ffccc7;
+            color: #cf1322;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 13px;
+            margin-bottom: 16px;
+        }
+        .btn-submit {
+            width: 100%;
+            padding: 10px;
+            background: #1a73e8;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-submit:hover {
+            background: #1557b0;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <h1>代理商业绩管理平台</h1>
+        {{if .error}}<div class="error">{{.error}}</div>{{end}}
+        <form method="POST" action="/login">
+            <input type="hidden" name="captcha_id" id="captcha_id" value="{{.captchaID}}">
+            <div class="form-group">
+                <label for="username">用户名</label>
+                <input type="text" id="username" name="username" value="{{.username}}" placeholder="请输入用户名" required autofocus>
+            </div>
+            <div class="form-group">
+                <label for="password">密码</label>
+                <input type="password" id="password" name="password" placeholder="请输入密码" required>
+            </div>
+            <div class="form-group">
+                <label for="captcha_answer">验证码</label>
+                <div class="captcha-row">
+                    <input type="text" id="captcha_answer" name="captcha_answer" placeholder="请输入验证码" required>
+                    <img id="captchaImg" src="/captcha/{{.captchaID}}.png" alt="验证码" title="点击刷新验证码" onclick="refreshCaptcha()">
+                </div>
+            </div>
+            <button type="submit" class="btn-submit">登 录</button>
+        </form>
+    </div>
+    <script>
+        function refreshCaptcha() {
+            var xhr = new XMLHttpRequest();
+            xhr.open('GET', '/captcha/new', true);
+            xhr.onreadystatechange = function() {
+                if (xhr.readyState == 4 && xhr.status == 200) {
+                    var newCaptchaID = xhr.responseText;
+                    document.getElementById('captcha_id').value = newCaptchaID;
+                    document.getElementById('captchaImg').src = '/captcha/' + newCaptchaID + '.png?' + Date.now();
+                    document.getElementById('captcha_answer').value = '';
+                }
+            };
+            xhr.send();
+        }
+    </script>
+</body>
+</html>

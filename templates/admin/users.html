@@ -1,0 +1,171 @@
+{{define "admin/users.html"}}{{template "layout_header" .}}
+<div style="padding:24px;">
+    <h2 style="color:#333;font-size:20px;margin-bottom:20px;">用户管理</h2>
+
+    {{if .error}}<div style="background:#fff2f0;border:1px solid #ffccc7;color:#cf1322;padding:8px 12px;border-radius:4px;font-size:13px;margin-bottom:16px;">{{.error}}</div>{{end}}
+
+    <!-- 创建用户表单 -->
+    <div style="background:#fff;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,0.08);padding:20px;margin-bottom:20px;">
+        <h3 style="font-size:15px;color:#333;margin-bottom:12px;">创建用户</h3>
+        <form method="POST" action="/admin/users" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;">
+            <div>
+                <label style="display:block;font-size:13px;color:#666;margin-bottom:4px;">用户名</label>
+                <input type="text" name="username" required placeholder="用户名" style="padding:6px 10px;border:1px solid #d9d9d9;border-radius:4px;font-size:13px;">
+            </div>
+            <div>
+                <label style="display:block;font-size:13px;color:#666;margin-bottom:4px;">密码</label>
+                <input type="password" name="password" required placeholder="密码" style="padding:6px 10px;border:1px solid #d9d9d9;border-radius:4px;font-size:13px;">
+            </div>
+            <div>
+                <label style="display:block;font-size:13px;color:#666;margin-bottom:4px;">角色</label>
+                <select name="role" id="roleSelect" onchange="toggleFields()" style="padding:6px 10px;border:1px solid #d9d9d9;border-radius:4px;font-size:13px;">
+                    <option value="platform_admin">平台管理员</option>
+                    <option value="agent_admin">代理商管理员</option>
+                    <option value="sales">销售</option>
+                </select>
+            </div>
+            <div id="agentField" style="display:none;">
+                <label style="display:block;font-size:13px;color:#666;margin-bottom:4px;">代理商</label>
+                <select name="agent_id" style="padding:6px 10px;border:1px solid #d9d9d9;border-radius:4px;font-size:13px;">
+                    <option value="">请选择</option>
+                    {{range .agents}}
+                    <option value="{{.ID}}">{{.Name}} ({{.Domain}})</option>
+                    {{end}}
+                </select>
+            </div>
+            <div id="channelField" style="display:none;">
+                <label style="display:block;font-size:13px;color:#666;margin-bottom:4px;">渠道ID</label>
+                <input type="text" name="channel_id" placeholder="渠道ID" style="padding:6px 10px;border:1px solid #d9d9d9;border-radius:4px;font-size:13px;">
+            </div>
+            <button type="submit" style="padding:6px 20px;background:#1a73e8;color:#fff;border:none;border-radius:4px;font-size:13px;cursor:pointer;">创建</button>
+        </form>
+    </div>
+
+    <!-- 用户列表 -->
+    <div style="background:#fff;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,0.08);overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;font-size:13px;">
+            <thead>
+                <tr style="background:#fafafa;border-bottom:1px solid #f0f0f0;">
+                    <th style="padding:12px 16px;text-align:left;color:#666;">ID</th>
+                    <th style="padding:12px 16px;text-align:left;color:#666;">用户名</th>
+                    <th style="padding:12px 16px;text-align:left;color:#666;">角色</th>
+                    <th style="padding:12px 16px;text-align:left;color:#666;">代理商</th>
+                    <th style="padding:12px 16px;text-align:left;color:#666;">渠道ID</th>
+                    <th style="padding:12px 16px;text-align:left;color:#666;">状态</th>
+                    <th style="padding:12px 16px;text-align:left;color:#666;">创建时间</th>
+                    <th style="padding:12px 16px;text-align:left;color:#666;">操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{range .users}}
+                <tr style="border-bottom:1px solid #f0f0f0;">
+                    <td style="padding:10px 16px;">{{.ID}}</td>
+                    <td style="padding:10px 16px;">{{.Username}}</td>
+                    <td style="padding:10px 16px;">
+                        {{if eq .Role "platform_admin"}}平台管理员{{else if eq .Role "agent_admin"}}代理商管理员{{else}}销售{{end}}
+                    </td>
+                    <td style="padding:10px 16px;">{{if .Agent}}{{.Agent.Name}}{{else}}-{{end}}</td>
+                    <td style="padding:10px 16px;">{{if .ChannelID}}{{deref .ChannelID}}{{else}}-{{end}}</td>
+                    <td style="padding:10px 16px;">
+                        {{if eq .Status 1}}<span style="color:#52c41a;">启用</span>{{else}}<span style="color:#ff4d4f;">禁用</span>{{end}}
+                    </td>
+                    <td style="padding:10px 16px;">{{.CreatedAt.Format "2006-01-02 15:04"}}</td>
+                    <td style="padding:10px 16px;">
+                        <form method="POST" action="/admin/users/{{.ID}}/toggle" style="display:inline;">
+                            <button type="submit" style="padding:4px 12px;border:1px solid #d9d9d9;border-radius:4px;background:#fff;font-size:12px;cursor:pointer;">
+                                {{if eq .Status 1}}禁用{{else}}启用{{end}}
+                            </button>
+                        </form>
+                        <button onclick="showResetPasswordModal({{.ID}})" style="margin-left:8px;padding:4px 12px;border:1px solid #1a73e8;border-radius:4px;background:#1a73e8;color:#fff;font-size:12px;cursor:pointer;">重置密码</button>
+                    </td>
+                </tr>
+                {{else}}
+                <tr><td colspan="8" style="padding:20px;text-align:center;color:#999;">暂无数据</td></tr>
+                {{end}}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- 分页 -->
+    {{if .total}}
+    <div style="margin-top:16px;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#666;">
+        <span>共 {{.total}} 条</span>
+        <div style="display:flex;gap:8px;">
+            {{if gt .page 1}}
+            <a href="/admin/users?page={{minus .page 1}}&page_size={{.pageSize}}" style="padding:4px 12px;border:1px solid #d9d9d9;border-radius:4px;text-decoration:none;color:#333;">上一页</a>
+            {{end}}
+            <span style="padding:4px 8px;">第 {{.page}} 页</span>
+            {{if hasMore .total .page .pageSize}}
+            <a href="/admin/users?page={{plus .page 1}}&page_size={{.pageSize}}" style="padding:4px 12px;border:1px solid #d9d9d9;border-radius:4px;text-decoration:none;color:#333;">下一页</a>
+            {{end}}
+        </div>
+    </div>
+    {{end}}
+</div>
+
+<script>
+function toggleFields() {
+    var role = document.getElementById('roleSelect').value;
+    document.getElementById('agentField').style.display = (role === 'agent_admin' || role === 'sales') ? '' : 'none';
+    document.getElementById('channelField').style.display = (role === 'sales') ? '' : 'none';
+}
+document.addEventListener('DOMContentLoaded', toggleFields);
+
+function showResetPasswordModal(userId) {
+    document.getElementById('resetUserId').value = userId;
+    document.getElementById('newPassword').value = '';
+    document.getElementById('resetPasswordModal').style.display = 'flex';
+}
+
+function hideResetPasswordModal() {
+    document.getElementById('resetPasswordModal').style.display = 'none';
+}
+
+function submitResetPassword() {
+    var userId = document.getElementById('resetUserId').value;
+    var newPassword = document.getElementById('newPassword').value;
+
+    if (!newPassword) {
+        alert('请输入新密码');
+        return;
+    }
+
+    fetch('/admin/users/' + userId + '/reset-password', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: 'new_password=' + encodeURIComponent(newPassword)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.error) {
+            alert(data.error);
+        } else {
+            alert('密码重置成功');
+            hideResetPasswordModal();
+            location.reload();
+        }
+    })
+    .catch(error => {
+        alert('重置密码失败');
+    });
+}
+</script>
+
+<div id="resetPasswordModal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);align-items:center;justify-content:center;">
+    <div style="background:#fff;border-radius:8px;padding:24px;width:300px;">
+        <h3 style="font-size:16px;margin-bottom:16px;">重置密码</h3>
+        <input type="hidden" id="resetUserId">
+        <div style="margin-bottom:16px;">
+            <label style="display:block;font-size:13px;color:#666;margin-bottom:4px;">新密码</label>
+            <input type="password" id="newPassword" style="width:100%;padding:8px;border:1px solid #d9d9d9;border-radius:4px;">
+        </div>
+        <div style="display:flex;gap:8px;">
+            <button onclick="hideResetPasswordModal()" style="flex:1;padding:8px;border:1px solid #d9d9d9;border-radius:4px;background:#fff;font-size:13px;cursor:pointer;">取消</button>
+            <button onclick="submitResetPassword()" style="flex:1;padding:8px;border:1px solid #1a73e8;border-radius:4px;background:#1a73e8;color:#fff;font-size:13px;cursor:pointer;">确认</button>
+        </div>
+    </div>
+</div>
+
+{{template "layout_footer" .}}{{end}}

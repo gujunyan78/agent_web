@@ -1,0 +1,51 @@
+{{define "agent/performance.html"}}{{template "layout_header" .}}
+<div style="padding:24px;">
+    <h2 style="color:#333;font-size:20px;margin-bottom:20px;">销售业绩汇总</h2>
+
+    {{if .error}}<div style="background:#fff2f0;border:1px solid #ffccc7;color:#cf1322;padding:8px 12px;border-radius:4px;font-size:13px;margin-bottom:16px;">{{.error}}</div>{{end}}
+
+    <!-- 时间筛选 + 导出 -->
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:16px;flex-wrap:wrap;gap:8px;">
+        <form method="GET" action="/agent/performance" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;">
+            <div>
+                <label style="display:block;font-size:13px;color:#666;margin-bottom:4px;">开始日期</label>
+                <input type="date" name="start_time" value="{{.startTime}}" style="padding:6px 10px;border:1px solid #d9d9d9;border-radius:4px;font-size:13px;">
+            </div>
+            <div>
+                <label style="display:block;font-size:13px;color:#666;margin-bottom:4px;">结束日期</label>
+                <input type="date" name="end_time" value="{{.endTime}}" style="padding:6px 10px;border:1px solid #d9d9d9;border-radius:4px;font-size:13px;">
+            </div>
+            <button type="submit" style="padding:6px 16px;background:#1a73e8;color:#fff;border:none;border-radius:4px;font-size:13px;cursor:pointer;">查询</button>
+        </form>
+        <a href="/agent/export/performance?start_time={{.startTime}}&end_time={{.endTime}}" style="padding:6px 16px;background:#52c41a;color:#fff;border-radius:4px;font-size:13px;text-decoration:none;">导出 CSV</a>
+    </div>
+
+    <!-- 业绩汇总表格 -->
+    <div style="background:#fff;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,0.08);overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;font-size:13px;">
+            <thead>
+                <tr style="background:#fafafa;border-bottom:1px solid #f0f0f0;">
+                    <th style="padding:12px 16px;text-align:left;color:#666;">销售名称</th>
+                    <th style="padding:12px 16px;text-align:left;color:#666;">渠道ID</th>
+                    <th style="padding:12px 16px;text-align:right;color:#666;">客户数</th>
+                    <th style="padding:12px 16px;text-align:right;color:#666;">充值总额</th>
+                    <th style="padding:12px 16px;text-align:right;color:#666;">消费总额</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{range .performances}}
+                <tr style="border-bottom:1px solid #f0f0f0;">
+                    <td style="padding:10px 16px;">{{.SalesName}}</td>
+                    <td style="padding:10px 16px;">{{.ChannelID}}</td>
+                    <td style="padding:10px 16px;text-align:right;">{{.CustomerCount}}</td>
+                    <td style="padding:10px 16px;text-align:right;">¥{{printf "%.2f" .TotalTopUp}}</td>
+                    <td style="padding:10px 16px;text-align:right;">¥{{printf "%.2f" .TotalConsume}}</td>
+                </tr>
+                {{else}}
+                <tr><td colspan="5" style="padding:20px;text-align:center;color:#999;">暂无数据</td></tr>
+                {{end}}
+            </tbody>
+        </table>
+    </div>
+</div>
+{{template "layout_footer" .}}{{end}}

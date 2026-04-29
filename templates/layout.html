@@ -1,0 +1,49 @@
+{{define "layout_header"}}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{if .title}}{{.title}} - {{end}}代理商业绩管理平台</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+</head>
+<body>
+    <button class="menu-toggle" id="menuToggle" aria-label="打开菜单">&#9776;</button>
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h2 class="sidebar-title">业绩管理平台</h2>
+            <button class="sidebar-close" id="sidebarClose" aria-label="关闭菜单">&times;</button>
+        </div>
+        <ul class="sidebar-menu">
+            {{if eq .role "platform_admin"}}
+            <li class="menu-item"><a href="/admin/dashboard">仪表盘</a></li>
+            <li class="menu-item"><a href="/admin/agents">代理商管理</a></li>
+            <li class="menu-item"><a href="/admin/users">用户管理</a></li>
+            <li class="menu-item"><a href="/admin/customers">客户查询</a></li>
+            {{end}}
+            {{if eq .role "agent_admin"}}
+            <li class="menu-item"><a href="/agent/dashboard">仪表盘</a></li>
+            <li class="menu-item"><a href="/agent/sales">销售管理</a></li>
+            <li class="menu-item"><a href="/agent/performance">销售业绩</a></li>
+            <li class="menu-item"><a href="/agent/customers">客户查询</a></li>
+            {{end}}
+            {{if eq .role "sales"}}
+            <li class="menu-item"><a href="/sales/dashboard">仪表盘</a></li>
+            <li class="menu-item"><a href="/sales/customers">客户列表</a></li>
+            {{end}}
+        </ul>
+        <div class="sidebar-footer">
+            <a href="/logout" class="logout-link">退出登录</a>
+        </div>
+    </nav>
+    <main class="content" id="mainContent">
+{{end}}
+
+{{define "layout_footer"}}
+    </main>
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
+{{end}}
